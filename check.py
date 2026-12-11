@@ -11,6 +11,24 @@ TIME_LIMIT = 2.0
 ROOT = Path(__file__).resolve().parent
 
 
+def problem_passes(day_dir, num):
+    """조용히 채점해서 모든 테스트를 통과하면 True (progress.py에서 사용)."""
+    code = day_dir / f"p{num}.py"
+    tests = sorted((day_dir / "tests").glob(f"p{num}_*.in"))
+    if not code.exists() or not tests:
+        return False
+    for t in tests:
+        expected = t.with_suffix(".out").read_text(encoding="utf-8").split()
+        try:
+            r = subprocess.run([sys.executable, str(code)], input=t.read_text(encoding="utf-8"),
+                               capture_output=True, text=True, encoding="utf-8", timeout=TIME_LIMIT)
+        except subprocess.TimeoutExpired:
+            return False
+        if r.returncode != 0 or r.stdout.split() != expected:
+            return False
+    return True
+
+
 def run_problem(day_dir, num):
     code = day_dir / f"p{num}.py"
     tests = sorted((day_dir / "tests").glob(f"p{num}_*.in"))
