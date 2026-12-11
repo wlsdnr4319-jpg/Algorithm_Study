@@ -1,13 +1,13 @@
 """진도 확인: python progress.py
 
-각 Day가 '완료'인지 보여줘요. 완료 조건은 둘 중 하나예요.
-  1) dayNN/p1.py, p2.py가 모든 테스트를 통과 (python check.py N 이 모두 정답)
-  2) README 커리큘럼 표에서 그 Day의 완료 칸을 [x]로 체크 (못 풀었지만 넘어가고 싶을 때)
+매일 아침 자동 업데이트 규칙 (푸시하지 않아도 돼요):
+  - 이미 열려 있는 모든 Day의 정답(solution/)을 공개해요. (어제 연 Day의 정답이 오늘 아침에 나와요)
+  - 새 Day를 하나 열어요.
+  - 단, 여러 Day를 풀고 푸시했다면 "완료한 마지막 Day + 1"까지 한 번에 열어요.
 
-매일 아침 자동 업데이트는 이 결과를 보고,
-  - 완료한 Day 중 가장 큰 번호가 n이면 Day n+1까지 열어 주고
-  - 완료한 Day의 정답(solution/)을 공개해요.
-GitHub에 푸시해야 자동 업데이트가 볼 수 있어요.
+완료 조건 (푸시했을 때만 의미 있음):
+  1) dayNN/p1.py, p2.py가 모든 테스트를 통과, 또는
+  2) README 커리큘럼 표의 완료 칸을 [x]로 체크
 """
 import json
 import re
@@ -43,13 +43,13 @@ def status():
                      "solution": (d / "solution").is_dir()})
     last_done = max((r["day"] for r in rows if r["done"]), default=0)
     last_open = max(days, default=0)
-    target = min(last_done + 1, LAST_DAY)
+    target = min(max(last_open + 1, last_done + 1), LAST_DAY)
     return {
         "rows": rows,
         "last_done": last_done,
         "last_open": last_open,
         "days_to_create": list(range(last_open + 1, target + 1)),
-        "solutions_to_publish": [r["day"] for r in rows if r["done"] and not r["solution"]],
+        "solutions_to_publish": [r["day"] for r in rows if not r["solution"]],
     }
 
 
@@ -68,7 +68,7 @@ def main():
     if st["days_to_create"]:
         print(f"다음 자동 업데이트에서 열릴 Day: {', '.join(map(str, st['days_to_create']))}")
     else:
-        print(f"Day {st['last_open']}까지 열려 있어요. Day {st['last_open']} 문제를 다 풀고 푸시하면 다음 날 아침에 다음 Day가 열려요.")
+        print(f"Day {st['last_open']}까지 모두 열렸어요.")
     if st["solutions_to_publish"]:
         print(f"다음 자동 업데이트에서 정답이 공개될 Day: {', '.join(map(str, st['solutions_to_publish']))}")
 
