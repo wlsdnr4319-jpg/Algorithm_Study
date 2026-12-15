@@ -2,6 +2,7 @@
 예) python check.py 1     -> day01/p1.py, day01/p2.py 채점
     python check.py 1 2   -> day01/p2.py만 채점
 """
+import os
 import subprocess
 import sys
 import time
@@ -9,6 +10,8 @@ from pathlib import Path
 
 TIME_LIMIT = 2.0
 ROOT = Path(__file__).resolve().parent
+# Windows에서도 풀이의 입출력을 UTF-8로 맞춰요 (기본값 cp949면 한글이 깨져 오답이 될 수 있어요)
+ENV = dict(os.environ, PYTHONIOENCODING="utf-8")
 
 
 def problem_passes(day_dir, num):
@@ -21,7 +24,7 @@ def problem_passes(day_dir, num):
         expected = t.with_suffix(".out").read_text(encoding="utf-8").split()
         try:
             r = subprocess.run([sys.executable, str(code)], input=t.read_text(encoding="utf-8"),
-                               capture_output=True, text=True, encoding="utf-8", timeout=TIME_LIMIT)
+                               capture_output=True, text=True, encoding="utf-8", timeout=TIME_LIMIT, env=ENV)
         except subprocess.TimeoutExpired:
             return False
         if r.returncode != 0 or r.stdout.split() != expected:
@@ -44,7 +47,7 @@ def run_problem(day_dir, num):
         start = time.perf_counter()
         try:
             r = subprocess.run([sys.executable, str(code)], input=t.read_text(encoding="utf-8"),
-                               capture_output=True, text=True, encoding="utf-8", timeout=TIME_LIMIT)
+                               capture_output=True, text=True, encoding="utf-8", timeout=TIME_LIMIT, env=ENV)
         except subprocess.TimeoutExpired:
             print(f"  {t.name}: 시간 초과 (> {TIME_LIMIT}초)")
             continue
